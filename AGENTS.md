@@ -38,3 +38,7 @@ The project was created using `bun create @phaserjs/game@latest` with the follow
 The Web Decision Model runs in the browser. It is experimental and, as of December 2026, works in Chrome and Opera.
 
 See [docs/web-decision-model.md](docs/web-decision-model.md) for an API example adapted from [explainers-by-googlers/decisions-api](https://github.com/explainers-by-googlers/decisions-api).
+
+## Hosting
+
+GitHub CI is used to automatically build and deploy the project in GitHub Pages.
