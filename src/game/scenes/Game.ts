@@ -1,4 +1,15 @@
 import { Scene } from "phaser";
+import {
+	BOARD_HEIGHT,
+	BOARD_LEFT,
+	BOARD_TOP,
+	BOARD_WIDTH,
+	CELL_SIZE,
+	COLUMNS,
+	MODEL_SCHEMA,
+	MOVE_INTERVAL,
+	ROWS,
+} from "../constants";
 
 type Direction = "up" | "down" | "left" | "right";
 
@@ -49,32 +60,6 @@ function isDirection(value: string | undefined): value is Direction {
 		value === "right"
 	);
 }
-
-const MODEL_SCHEMA = {
-	expectedInputs: [{ type: "text", languages: ["en"] }],
-	questions: [
-		{
-			id: "direction",
-			type: "choice",
-			prompt: "The field is a grid representing the game board with x and y coordinates. Choose the safest legal direction for the serpent's next move toward the food while avoiding walls and itself.",
-			options: [
-				{ label: "up", description: "Move one cell up (y decreases)" },
-				{ label: "down", description: "Move one cell down (y increases)" },
-				{ label: "left", description: "Move one cell left (x decreases)" },
-				{ label: "right", description: "Move one cell right (x increases)" },
-			],
-		},
-	],
-};
-
-const COLUMNS = 30;
-const ROWS = 20;
-const CELL_SIZE = 24;
-const BOARD_WIDTH = COLUMNS * CELL_SIZE;
-const BOARD_HEIGHT = ROWS * CELL_SIZE;
-const BOARD_LEFT = (960 - BOARD_WIDTH) / 2;
-const BOARD_TOP = 148;
-const MOVE_INTERVAL = 190;
 
 export class Game extends Scene {
 	private snake: Cell[] = [];
@@ -324,8 +309,8 @@ export class Game extends Scene {
 
 		try {
 			const result = await this.model.decide(input);
-            console.log("Context", input, "result", result);
-            
+			console.log("Context", input, "result", result);
+
 			if (runId !== this.runId || this.gameOver) {
 				return;
 			}
@@ -358,14 +343,27 @@ export class Game extends Scene {
 	}
 
 	private describeBoard(legalDirections: Direction[]) {
-		const body = this.snake.map(({ x, y }) => `(${x}, ${y})`).join(" ");
+		const head = this.snake[0];
+		const vertical =
+			this.food.y < head.y
+				? "above"
+				: this.food.y > head.y
+					? "below"
+					: "";
+		const horizontal =
+			this.food.x < head.x
+				? "to the left"
+				: this.food.x > head.x
+					? "to the right"
+					: "";
+		const relativePosition =
+			[vertical, horizontal].filter(Boolean).join(" and ") ||
+			"at the same position as";
+
 		return [
-			`The grid is ${COLUMNS} columns wide and ${ROWS} rows tall.`,
-			`The serpent is moving ${this.direction}.`,
-			`Its head is at (${this.snake[0].x}, ${this.snake[0].y}); its body from head to tail is ${body}.`,
-			`The food is at (${this.food.x}, ${this.food.y}).`,
-			`Legal next moves that avoid the walls and the serpent are: ${legalDirections.join(", ") || "none"}.`,
-			"Choose one of the legal directions that moves toward the food without trapping the serpent.",
+			`The serpent is facing ${this.direction}.`,
+			`The food is ${relativePosition} the serpent's head.`,
+			`Safe next moves that avoid the walls and the serpent are: ${legalDirections.join(", ") || "none"}.`,
 		].join(" ");
 	}
 
