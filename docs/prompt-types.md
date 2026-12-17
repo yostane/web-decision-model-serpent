@@ -2,7 +2,7 @@
 
 ## Text based decisions
 
-- Query param: text
+- Query parameter: `decisionInput=text` (default when omitted)
 - Description: The model receives a textual description of the board and decides the next move based on it.
 
 ```typescript
@@ -64,7 +64,8 @@ function describeBoard(legalDirections: Direction[]) {
 
 ## Coordinate based decisions
 
-- Query param: coordinates
+- Query parameter: `decisionInput=coordinates`
+- Description: The model receives board dimensions and the serpent and food positions as coordinates.
 
 ```typescript
 export const MODEL_SCHEMA = {

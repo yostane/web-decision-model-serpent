@@ -6,12 +6,13 @@ import {
 	BOARD_WIDTH,
 	CELL_SIZE,
 	COLUMNS,
-	MODEL_SCHEMA,
+	MODEL_SCHEMAS,
 	MOVE_INTERVAL,
 	ROWS,
 } from "../constants";
 
 type Direction = "up" | "down" | "left" | "right";
+type DecisionInput = keyof typeof MODEL_SCHEMAS;
 
 interface Cell {
 	x: number;
@@ -61,9 +62,27 @@ function isDirection(value: string | undefined): value is Direction {
 	);
 }
 
+function getDecisionInput(): DecisionInput {
+	const value = new URLSearchParams(window.location.search).get(
+		"decisionInput",
+	);
+	if (value === null || value === "text") {
+		return "text";
+	}
+	if (value === "coordinates") {
+		return "coordinates";
+	}
+
+	console.warn(
+		`Unsupported decisionInput "${value}". Using text-based decisions.`,
+	);
+	return "text";
+}
+
 export class Game extends Scene {
 	private snake: Cell[] = [];
 	private food: Cell = { x: 0, y: 0 };
+	private decisionInput: DecisionInput = "text";
 	private direction: Direction = "right";
 	private queuedDirection: Direction | undefined;
 	private score = 0;
@@ -83,6 +102,7 @@ export class Game extends Scene {
 	}
 
 	create() {
+		this.decisionInput = getDecisionInput();
 		this.cameras.main.setBackgroundColor("#071411");
 		this.bestScore = Number(
 			localStorage.getItem("serpent-best-score") ?? 0,
@@ -256,7 +276,8 @@ export class Game extends Scene {
 		}
 
 		try {
-			const availability = await decisionModel.availability(MODEL_SCHEMA);
+			const schema = MODEL_SCHEMAS[this.decisionInput];
+			const availability = await decisionModel.availability(schema);
 			if (
 				availability !== "available" &&
 				availability !== "downloadable"
@@ -267,7 +288,7 @@ export class Game extends Scene {
 				return;
 			}
 
-			this.model = await decisionModel.create(MODEL_SCHEMA);
+			this.model = await decisionModel.create(schema);
 			this.statusText.setText("Decision Model active · choosing moves");
 			this.startMovement();
 			void this.requestDecision();
@@ -343,6 +364,18 @@ export class Game extends Scene {
 	}
 
 	private describeBoard(legalDirections: Direction[]) {
+		if (this.decisionInput === "coordinates") {
+			const body = this.snake.map(({ x, y }) => `(${x}, ${y})`).join(" ");
+			return [
+				`The grid is ${COLUMNS} columns wide and ${ROWS} rows tall.`,
+				`The serpent is facing ${this.direction}.`,
+				`Its head is at (${this.snake[0].x}, ${this.snake[0].y}); its body from head to tail is ${body}.`,
+				`The food is at (${this.food.x}, ${this.food.y}).`,
+				`Legal next moves that avoid the walls and the serpent are: ${legalDirections.join(", ") || "none"}.`,
+				"Choose one of the legal directions that moves toward the food without trapping the serpent.",
+			].join(" ");
+		}
+
 		const head = this.snake[0];
 		const vertical =
 			this.food.y < head.y
