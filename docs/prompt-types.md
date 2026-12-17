@@ -1,6 +1,9 @@
-# Experiment with Coordinate or Text Decisions
+# Experiment with different prompt types
 
 ## Text based decisions
+
+- Query param: text
+- Description: The model receives a textual description of the board and decides the next move based on it.
 
 ```typescript
 const MODEL_SCHEMA = {
@@ -60,6 +63,8 @@ function describeBoard(legalDirections: Direction[]) {
 ```
 
 ## Coordinate based decisions
+
+- Query param: coordinates
 
 ```typescript
 export const MODEL_SCHEMA = {
