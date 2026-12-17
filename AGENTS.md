@@ -24,6 +24,7 @@ Its particularity is that is showcases the use of Web Decision Models to control
 - Phaser 4 game framework is used for rendering and game logic.
 - Bun is used to handle packages.
 - The Web Decision Model is used to control the serpent's movements.
+- The user can choose different styles of prompts for the Web Decision Model in [the prompt types documentation](./docs/prompt-types.md).
 
 The project was created using `bun create @phaserjs/game@latest` with the following options:
 
