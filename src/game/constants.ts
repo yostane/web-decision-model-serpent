@@ -16,18 +16,21 @@ export const MODEL_SCHEMA = {
 			prompt: `
             The input describes which way the serpent is facing, where the food is relative to its head, and which next moves are safe. Choose a safe direction that moves the serpent toward the food while avoiding walls and itself.`,
 			options: [
-            	{ label: "up", description: "Move toward the top of the board" },
+				{
+					label: "up",
+					description: "Move toward the top of the board",
+				},
 				{
 					label: "down",
-            		description: "Move toward the bottom of the board",
+					description: "Move toward the bottom of the board",
 				},
 				{
 					label: "left",
-            		description: "Move toward the left side of the board",
+					description: "Move toward the left side of the board",
 				},
 				{
 					label: "right",
-            		description: "Move toward the right side of the board",
+					description: "Move toward the right side of the board",
 				},
 			],
 		},
