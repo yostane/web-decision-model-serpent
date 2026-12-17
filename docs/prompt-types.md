@@ -1,5 +1,7 @@
 # Experiment with different prompt types
 
+The current prompt type is shown above the game board.
+
 ## Text based decisions
 
 - Query parameter: `decisionInput=text` (default when omitted)

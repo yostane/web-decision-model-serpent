@@ -148,8 +148,11 @@ export class Game extends Scene {
 	}
 
 	private createHud() {
+		const left = this.scale.width / 8;
+		const right = this.scale.width - left;
+
 		this.add
-			.text(BOARD_LEFT, 35, "SERPENT", {
+			.text(left, 35, "SERPENT", {
 				fontFamily: "Arial, sans-serif",
 				fontSize: "16px",
 				fontStyle: "bold",
@@ -159,7 +162,7 @@ export class Game extends Scene {
 			.setOrigin(0, 0.5);
 
 		this.add
-			.text(BOARD_LEFT, 72, "DECISION MODEL", {
+			.text(left, 72, "DECISION MODEL", {
 				fontFamily: "Arial, sans-serif",
 				fontSize: "30px",
 				fontStyle: "bold",
@@ -168,7 +171,7 @@ export class Game extends Scene {
 			.setOrigin(0, 0.5);
 
 		this.scoreText = this.add
-			.text(BOARD_LEFT + BOARD_WIDTH, 62, "", {
+			.text(right, 62, "", {
 				fontFamily: "Arial, sans-serif",
 				fontSize: "18px",
 				fontStyle: "bold",
@@ -178,7 +181,7 @@ export class Game extends Scene {
 			.setOrigin(1, 0.5);
 
 		this.statusText = this.add
-			.text(BOARD_LEFT, 112, "Preparing decision model...", {
+			.text(left, 112, "Preparing decision model...", {
 				fontFamily: "Arial, sans-serif",
 				fontSize: "13px",
 				color: "#9bb6a5",
@@ -186,8 +189,16 @@ export class Game extends Scene {
 			.setOrigin(0, 0.5);
 
 		this.add
+			.text(left, 130, `Prompt type: ${this.decisionInput}`, {
+				fontFamily: "Arial, sans-serif",
+				fontSize: "11px",
+				color: "#718b7b",
+			})
+			.setOrigin(0, 0.5);
+
+		this.add
 			.text(
-				BOARD_LEFT + BOARD_WIDTH,
+				right,
 				112,
 				"ARROW KEYS / WASD TO STEER  ·  SPACE TO RESTART",
 				{
@@ -203,8 +214,8 @@ export class Game extends Scene {
 
 		this.add
 			.text(
-				BOARD_LEFT,
-				BOARD_TOP + BOARD_HEIGHT + 25,
+				left,
+				this.scale.height - 32,
 				"EAT THE GLOWING FRUIT. DON'T HIT THE WALLS OR YOURSELF.",
 				{
 					fontFamily: "Arial, sans-serif",
@@ -217,8 +228,10 @@ export class Game extends Scene {
 	}
 
 	private createOverlay() {
+		const centerX = this.scale.width / 2;
+		const centerY = this.scale.height / 2;
 		const shade = this.add.rectangle(
-			480,
+			centerX,
 			BOARD_TOP + BOARD_HEIGHT / 2,
 			BOARD_WIDTH,
 			BOARD_HEIGHT,
@@ -226,7 +239,7 @@ export class Game extends Scene {
 			0.82,
 		);
 		const title = this.add
-			.text(480, 345, "GAME OVER", {
+			.text(centerX, centerY - 15, "GAME OVER", {
 				fontFamily: "Arial, sans-serif",
 				fontSize: "38px",
 				fontStyle: "bold",
@@ -234,7 +247,7 @@ export class Game extends Scene {
 			})
 			.setOrigin(0.5);
 		const detail = this.add
-			.text(480, 390, "", {
+			.text(centerX, centerY + 30, "", {
 				fontFamily: "Arial, sans-serif",
 				fontSize: "15px",
 				color: "#9bb6a5",
@@ -255,10 +268,14 @@ export class Game extends Scene {
 		this.score = 0;
 		this.direction = "right";
 		this.queuedDirection = undefined;
+		const center = {
+			x: Math.floor(COLUMNS / 2),
+			y: Math.floor(ROWS / 2),
+		};
 		this.snake = [
-			{ x: 15, y: 10 },
-			{ x: 14, y: 10 },
-			{ x: 13, y: 10 },
+			{ x: center.x, y: center.y },
+			{ x: center.x - 1, y: center.y },
+			{ x: center.x - 2, y: center.y },
 		];
 		this.placeFood();
 		this.overlay.setVisible(false);

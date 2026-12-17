@@ -1,9 +1,11 @@
-export const COLUMNS = 30;
-export const ROWS = 20;
-export const CELL_SIZE = 24;
+export const WINDOW_WIDTH = 960;
+export const WINDOW_HEIGHT = 720;
+export const COLUMNS = 10;
+export const ROWS = 10;
+export const CELL_SIZE = 40;
 export const BOARD_WIDTH = COLUMNS * CELL_SIZE;
 export const BOARD_HEIGHT = ROWS * CELL_SIZE;
-export const BOARD_LEFT = (960 - BOARD_WIDTH) / 2;
+export const BOARD_LEFT = (WINDOW_WIDTH - BOARD_WIDTH) / 2;
 export const BOARD_TOP = 148;
 export const MOVE_INTERVAL = 190;
 
